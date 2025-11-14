@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import InventionList from './components/InventionList';
@@ -6,7 +6,9 @@ import InventionForm from './components/InventionForm';
 import InventionDetail from './components/InventionDetail';
 import inventionService from './services/invention.service';
 import type { InventionFormData } from './types/invention';
+import { useGoIam } from '@goiam/react';
 import './App.css';
+import { Button } from './components/ui/button';
 
 type ViewState = 'list' | 'create' | 'detail';
 
@@ -16,6 +18,31 @@ function App() {
   const [isCreating, setIsCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const { user, login, logout, verify, loadedState, verifying, setBaseUrl, setClientId, dashboardMe, setCallbackPageUrl } = useGoIam();
+
+  useEffect(() => {
+    // Configure the SDK
+    setBaseUrl('http://localhost:3000');
+    setClientId('1c43ab17-fad2-444c-a2d0-d4254f49f9e6');
+    setCallbackPageUrl('http://localhost:5174/auth');
+
+    // Load user data on app start
+    if (!user && !loadedState) {
+      dashboardMe(true).then(() => {
+        console.log('App initialized and user data requested');
+      });
+    }
+  }, [setBaseUrl, setClientId, dashboardMe, user, loadedState]);
+
+  useEffect(() => {
+    if (window.location.pathname === '/auth' && !verifying) {
+      const params = new URLSearchParams(window.location.search)
+      verify(params.get('code_challenge') || '', params.get('code') || '').then(() => {
+        window.history.replaceState({}, document.title, "/");
+      });
+    }
+  }, [verify, verifying]);
+
 
   const handleCreateInvention = async (inventionData: InventionFormData) => {
     try {
@@ -51,6 +78,32 @@ function App() {
     setCreateError(null);
   };
 
+  if (!loadedState) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <p className="text-gray-600">Loading...</p>
+      </div>
+    )
+  }
+
+  if (!user) {
+
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="bg-white p-8 rounded shadow-md text-center">
+          <h1 className="text-2xl font-bold mb-4">Welcome to Invention Manager</h1>
+          <p className="mb-6">Please log in to manage your inventions.</p>
+          <button
+            onClick={() => login()}
+            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+          >
+            Log In
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="container mx-auto px-4 py-8">
@@ -63,7 +116,10 @@ function App() {
             Manage and showcase your brilliant inventions
           </p>
         </div>
-
+        <div>
+          <p className="text-gray-700 mb-4">Logged in as: <strong>{user.email}</strong></p>
+          <Button variant="outline" onClick={() => { logout() }}>Log Out</Button>
+        </div>
         {/* Main Content */}
         {currentView === 'list' && (
           <InventionList
