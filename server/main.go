@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"invention-service/config"
 	"invention-service/db"
 	"invention-service/providers"
@@ -9,6 +10,8 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/log"
 	"github.com/gofiber/fiber/v2/middleware/cors"
+
+	goiam "github.com/melvinodsa/go-iam-sdk/golang"
 )
 
 func main() {
@@ -25,6 +28,7 @@ func main() {
 	svcs := providers.NewServices(d)
 	app.Use(providers.Handle(svcs))
 	app.Use(cors.New())
+	app.Use(auth(svcs.Auth))
 
 	routes.RegisterRoutes(app)
 
@@ -42,5 +46,23 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 		return
+	}
+}
+
+func auth(svc goiam.Service) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		// Authentication logic here
+		beaereToken := c.Get("Authorization")
+		if beaereToken == "" {
+			return c.Status(fiber.StatusUnauthorized).SendString("Unauthorized")
+		}
+		token := beaereToken[len("Bearer "):]
+		usr, err := svc.Me(context.Background(), token)
+		if err != nil {
+			log.Errorw("error doing me request", err)
+			return c.Status(fiber.StatusUnauthorized).SendString("Unauthorized")
+		}
+		c.Locals("user", usr)
+		return c.Next()
 	}
 }
