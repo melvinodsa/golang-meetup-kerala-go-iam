@@ -1,3 +1,4 @@
+import { useGoIam } from '@goiam/react';
 import type { Invention, CreateInventionRequest } from '../types/invention';
 
 const API_BASE_URL = 'http://localhost:8080';
@@ -9,7 +10,7 @@ class InventionService {
         this.baseUrl = baseUrl;
     }
 
-    async getAllInventions(): Promise<Invention[]> {
+    async getAllInventions(fetch: any): Promise<Invention[]> {
         const response = await fetch(`${this.baseUrl}/inventions/v1`);
         if (!response.ok) {
             throw new Error(`Failed to fetch inventions: ${response.statusText}`);

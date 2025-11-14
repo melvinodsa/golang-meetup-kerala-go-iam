@@ -5,6 +5,7 @@ import { Plus, Lightbulb } from 'lucide-react';
 import InventionCard from './InventionCard';
 import type { Invention } from '../types/invention';
 import inventionService from '../services/invention.service';
+import { useGoIam } from '@goiam/react';
 
 interface InventionListProps {
     onCreateNew: () => void;
@@ -20,12 +21,13 @@ export default function InventionList({
     const [inventions, setInventions] = useState<Invention[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const { fetch } = useGoIam();
 
     const fetchInventions = async () => {
         try {
             setIsLoading(true);
             setError(null);
-            const data = await inventionService.getAllInventions();
+            const data = await inventionService.getAllInventions(fetch);
             setInventions(data);
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Failed to fetch inventions');

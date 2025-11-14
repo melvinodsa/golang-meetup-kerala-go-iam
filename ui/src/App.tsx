@@ -18,7 +18,7 @@ function App() {
   const [isCreating, setIsCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
-  const { user, login, logout, verify, loadedState, verifying, setBaseUrl, setClientId, dashboardMe, setCallbackPageUrl } = useGoIam();
+  const { user, login, fetch, logout, verify, loadedState, verifying, setBaseUrl, setClientId, dashboardMe, setCallbackPageUrl } = useGoIam();
 
   useEffect(() => {
     // Configure the SDK
@@ -27,7 +27,7 @@ function App() {
     setCallbackPageUrl('http://localhost:5174/auth');
 
     // Load user data on app start
-    if (!user && !loadedState) {
+    if (!loadedState) {
       dashboardMe(true).then(() => {
         console.log('App initialized and user data requested');
       });
@@ -48,7 +48,7 @@ function App() {
     try {
       setIsCreating(true);
       setCreateError(null);
-      await inventionService.createInvention(inventionData);
+      await inventionService.createInvention(inventionData, fetch);
       setCurrentView('list');
       setRefreshTrigger(prev => prev + 1); // Trigger refresh of the list
     } catch (error) {
