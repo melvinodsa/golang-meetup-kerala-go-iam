@@ -23,7 +23,7 @@ function App() {
   useEffect(() => {
     // Configure the SDK
     setBaseUrl('http://localhost:3000');
-    setClientId('1c43ab17-fad2-444c-a2d0-d4254f49f9e6');
+    setClientId('d7917983-8066-4daa-ba55-97def6cf4f6b');
     setCallbackPageUrl('http://localhost:5174/auth');
 
     // Load user data on app start
